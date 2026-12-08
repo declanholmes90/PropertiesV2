@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="PropertiesV2.Application/PropertiesV2.Application.csproj" />
+  <Project Path="PropertiesV2.Infrastructure/PropertiesV2.Infrastructure.csproj" />
+  <Project Path="PropertiesV2/PropertiesV2.API.csproj" />
+</Solution>
