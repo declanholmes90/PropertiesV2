@@ -1,21 +1,26 @@
+using AutoMapper;
 using MediatR;
-using PropertiesV2.Infrastructure.Entities;
+using PropertiesV2.Application.Dto;
 using PropertiesV2.Infrastructure.Repositories;
 
 namespace PropertiesV2.Application.Activity.Queries
 {
-    public class GetPropertyByIdQueryHandler : IRequestHandler<GetPropertyByIdQuery, PropertyEntity?>
+    public class GetPropertyByIdQueryHandler : IRequestHandler<GetPropertyByIdQuery, PropertyDto?>
     {
         private readonly IPropertyRepository _propertyRepository;
+        private readonly IMapper _mapper;
 
-        public GetPropertyByIdQueryHandler(IPropertyRepository propertyRepository)
+        public GetPropertyByIdQueryHandler(IPropertyRepository propertyRepository, IMapper mapper)
         {
             _propertyRepository = propertyRepository;
+            _mapper = mapper;
         }
 
-        public async Task<PropertyEntity?> Handle(GetPropertyByIdQuery request, CancellationToken cancellationToken)
+        public async Task<PropertyDto?> Handle(GetPropertyByIdQuery request, CancellationToken cancellationToken)
         {
-            return await _propertyRepository.GetPropertyByIdAsync(request.PropertyId);
+            var propertyEntity = await _propertyRepository.GetPropertyByIdAsync(request.PropertyId);
+            var propertyDto = _mapper.Map<PropertyDto>(propertyEntity);
+            return propertyDto;
         }
     }
 }
