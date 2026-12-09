@@ -21,6 +21,7 @@ namespace PropertiesV2.API.Controllers
             _mediator = mediator;
         }
 
+        [Authorize(Policy = "read:properties")]
         [HttpGet]
         public async Task<IActionResult> GetProperties()
         {
@@ -29,14 +30,7 @@ namespace PropertiesV2.API.Controllers
             return Ok(properties);
         }
 
-        [HttpPost]
-        public async Task<IActionResult> CreateProperty([FromBody] CreatePropertyRequest command)
-        {
-            var cmd = _mapper.Map<CreatePropertyCommand>(command);
-            var property = await _mediator.Send(cmd);
-            return CreatedAtAction(nameof(GetProperties), new { id = property.PropertyId }, property);
-        }
-
+        [Authorize(Policy = "read:properties")]
         [HttpGet("{id}")]
         public async Task<IActionResult> GetProperty(int id)
         {
@@ -51,6 +45,17 @@ namespace PropertiesV2.API.Controllers
 
             return Ok(property);
         }
+
+        [Authorize(Policy = "write:properties")]
+        [HttpPost]
+        public async Task<IActionResult> CreateProperty([FromBody] CreatePropertyRequest command)
+        {
+            var cmd = _mapper.Map<CreatePropertyCommand>(command);
+            var property = await _mediator.Send(cmd);
+            return CreatedAtAction(nameof(GetProperties), new { id = property.PropertyId }, property);
+        }
+
+        
     }
 }
 
