@@ -7,6 +7,7 @@ using Microsoft.OpenApi;
 using PropertiesV2.API.Profiles;
 using PropertiesV2.Application.Activity.Queries;
 using PropertiesV2.Application.Behaviour;
+using PropertiesV2.Application.Profiles;
 using PropertiesV2.Infrastructure.Repositories;
 using System.Security.Claims;
 
@@ -38,7 +39,7 @@ builder.Services.AddSwaggerGen(options =>
         [new OpenApiSecuritySchemeReference("Bearer", document)] = []
     });
 });
-builder.Services.AddAutoMapper(cfg => { }, typeof(AutoMapperProfile), typeof(GetPropertyByIdProfile), typeof(GetPropertiesListProfile));
+builder.Services.AddAutoMapper(cfg => { }, typeof(PropertyEntityProfile), typeof(GetPropertyByIdProfile), typeof(GetPropertiesListProfile));
 builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(GetPropertiesListQuery).Assembly));
 builder.Services.AddValidatorsFromAssemblyContaining<GetPropertyByIdValidator>();
 builder.Services.AddTransient(typeof(IPipelineBehavior<,>), typeof(RequestValidationBehaviour<,>));
@@ -52,6 +53,10 @@ builder.Services.AddAuthorization(options =>
     options.AddPolicy("read:properties", p => p.RequireAuthenticatedUser().RequireAssertion(c => HasScope(c.User, "read:properties")));
     options.AddPolicy("write:properties", p => p.RequireAuthenticatedUser().RequireAssertion(c => HasScope(c.User, "write:properties")));
 });
+builder.Services.AddCors(o => o.AddPolicy("Frontend", p => p
+    .WithOrigins("http://localhost:5173")
+    .AllowAnyHeader()
+    .AllowAnyMethod()));
 
 var app = builder.Build();
 
@@ -61,6 +66,7 @@ if(app.Environment.IsDevelopment())
     app.UseSwagger();
     app.UseSwaggerUI();
 }
+app.UseCors("Frontend");
 app.UseHttpsRedirection();
 app.UseAuthentication();
 app.UseAuthorization();
