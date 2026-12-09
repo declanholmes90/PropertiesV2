@@ -6,7 +6,7 @@ namespace PropertiesV2.Application.Activity.Queries
     {
         public GetPropertyByIdValidator()
         {
-            RuleFor(x => x.PropertyId).NotNull().WithMessage("PropertyId is required.");
+            RuleFor(x => x.PropertyId).GreaterThanOrEqualTo(0).WithMessage("PropertyId is required.");
         }
     }
 }
