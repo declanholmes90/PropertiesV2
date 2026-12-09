@@ -54,8 +54,9 @@ function App() {
       <ul>
         {properties.map((p) => (
           <li key={p.propertyId}>
-            <strong>{p.propertyName}</strong>, {p.address}, {p.price.toLocaleString('en-AU', { style: 'currency', currency: 'AUD' })}
-          </li>
+          {p.propertyName && <strong>{p.propertyName}, </strong>}
+          {p.address}, {p.price.toLocaleString('en-AU', { style: 'currency', currency: 'AUD' })}
+        </li>
         ))}
       </ul>
     </div>

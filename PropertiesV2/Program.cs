@@ -19,7 +19,7 @@ builder.Host
     .UseServiceProviderFactory(new AutofacServiceProviderFactory())
     .ConfigureContainer<ContainerBuilder>(containerBuilder =>
     {
-        containerBuilder.RegisterType<PropertiesRepository>().As<IPropertyRepository>().InstancePerRequest();
+        containerBuilder.RegisterType<PropertiesRepository>().As<IPropertyRepository>().InstancePerLifetimeScope();
     });
 
 // Add services to the container.
