@@ -8,6 +8,7 @@ using PropertiesV2.API.Profiles;
 using PropertiesV2.Application.Activity.Queries;
 using PropertiesV2.Application.Behaviour;
 using PropertiesV2.Infrastructure.Repositories;
+using System.Security.Claims;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -15,7 +16,7 @@ builder.Host
     .UseServiceProviderFactory(new AutofacServiceProviderFactory())
     .ConfigureContainer<ContainerBuilder>(containerBuilder =>
     {
-        containerBuilder.RegisterType<PropertiesRepository>().As<IPropertyRepository>().InstancePerLifetimeScope();
+        containerBuilder.RegisterType<PropertiesRepository>().As<IPropertyRepository>().SingleInstance();
     });
 
 // Add services to the container.
@@ -48,8 +49,8 @@ builder.Services.AddAuth0ApiAuthentication(options =>
 });
 builder.Services.AddAuthorization(options =>
 {
-    options.AddPolicy("read:properties", policy => policy.RequireAuthenticatedUser().RequireClaim("scope", "read:properties"));
-    options.AddPolicy("write:properties", policy => policy.RequireAuthenticatedUser().RequireClaim("scope", "write:properties"));
+    options.AddPolicy("read:properties", p => p.RequireAuthenticatedUser().RequireAssertion(c => HasScope(c.User, "read:properties")));
+    options.AddPolicy("write:properties", p => p.RequireAuthenticatedUser().RequireAssertion(c => HasScope(c.User, "write:properties")));
 });
 
 var app = builder.Build();
@@ -65,3 +66,6 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
 app.Run();
+
+static bool HasScope(ClaimsPrincipal user, string scope) =>
+    user.FindAll("scope").SelectMany(c => c.Value.Split(' ')).Contains(scope);
