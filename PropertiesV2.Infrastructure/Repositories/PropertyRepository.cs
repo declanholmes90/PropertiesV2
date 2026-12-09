@@ -1,4 +1,6 @@
-﻿using PropertiesV2.Infrastructure.Entities;
+﻿using Microsoft.EntityFrameworkCore;
+using PropertiesV2.Infrastructure.Data;
+using PropertiesV2.Infrastructure.Entities;
 
 namespace PropertiesV2.Infrastructure.Repositories
 {
@@ -11,46 +13,24 @@ namespace PropertiesV2.Infrastructure.Repositories
 
     public class PropertiesRepository : IPropertyRepository
     {
-        private readonly List<PropertyEntity> _properties;
-        public PropertiesRepository()
+        private readonly PropertiesDbContext _context;
+
+        public PropertiesRepository(PropertiesDbContext context)
         {
-            _properties = new List<PropertyEntity>
-                {
-                    new PropertyEntity
-                    {
-                        PropertyId = 1,
-                        PropertyName = "Property 1",
-                        Address = "123 Main St",
-                        Price = 100000,
-                        Description = "A beautiful property"
-                    },
-                    new PropertyEntity
-                    {
-                        PropertyId = 2,
-                        PropertyName = "Property 2",
-                        Address = "456 Elm St",
-                        Price = 200000,
-                        Description = "A spacious property"
-                    }
-                };
+            _context = context;
         }
 
-        public Task<IList<PropertyEntity>> ListPropertiesAsync()
-        {
-            return Task.FromResult((IList<PropertyEntity>)_properties);
-        }
+        public async Task<IList<PropertyEntity>> ListPropertiesAsync() =>
+            await _context.Properties.AsNoTracking().OrderBy(p => p.PropertyId).ToListAsync();
 
-        public Task<PropertyEntity?> GetPropertyByIdAsync(int propertyId)
-        {
-            var property = _properties.FirstOrDefault(item => item.PropertyId == propertyId);
-            return Task.FromResult(property);
-        }
+        public Task<PropertyEntity?> GetPropertyByIdAsync(int propertyId) =>
+            _context.Properties.AsNoTracking().FirstOrDefaultAsync(p => p.PropertyId == propertyId);
 
-        public Task<PropertyEntity> CreatePropertyAsync(PropertyEntity property)
+        public async Task<PropertyEntity> CreatePropertyAsync(PropertyEntity property)
         {
-            property.PropertyId = _properties.Max(p => p.PropertyId) + 1;
-            _properties.Add(property);
-            return Task.FromResult(property);
+            _context.Properties.Add(property);
+            await _context.SaveChangesAsync();
+            return property;
         }
     }
 }

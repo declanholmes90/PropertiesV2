@@ -3,11 +3,13 @@ using Autofac;
 using Autofac.Extensions.DependencyInjection;
 using FluentValidation;
 using MediatR;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi;
 using PropertiesV2.API.Profiles;
 using PropertiesV2.Application.Activity.Queries;
 using PropertiesV2.Application.Behaviour;
 using PropertiesV2.Application.Profiles;
+using PropertiesV2.Infrastructure.Data;
 using PropertiesV2.Infrastructure.Repositories;
 using System.Security.Claims;
 
@@ -17,7 +19,7 @@ builder.Host
     .UseServiceProviderFactory(new AutofacServiceProviderFactory())
     .ConfigureContainer<ContainerBuilder>(containerBuilder =>
     {
-        containerBuilder.RegisterType<PropertiesRepository>().As<IPropertyRepository>().SingleInstance();
+        containerBuilder.RegisterType<PropertiesRepository>().As<IPropertyRepository>().InstancePerRequest();
     });
 
 // Add services to the container.
@@ -43,6 +45,10 @@ builder.Services.AddAutoMapper(cfg => { }, typeof(PropertyEntityProfile), typeof
 builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(GetPropertiesListQuery).Assembly));
 builder.Services.AddValidatorsFromAssemblyContaining<GetPropertyByIdValidator>();
 builder.Services.AddTransient(typeof(IPipelineBehavior<,>), typeof(RequestValidationBehaviour<,>));
+builder.Services.AddDbContext<PropertiesV2.Infrastructure.Data.PropertiesDbContext>(options =>
+    options.UseSqlite(builder.Configuration.GetConnectionString("Default")
+        ?? throw new InvalidOperationException("ConnectionStrings:Default is required"),
+    b => b.MigrationsAssembly("PropertiesV2.Infrastructure")));
 builder.Services.AddAuth0ApiAuthentication(options =>
 {
     options.Domain = builder.Configuration["Auth0:Domain"] ?? throw new InvalidOperationException("Auth0:Domain is required");
@@ -59,6 +65,12 @@ builder.Services.AddCors(o => o.AddPolicy("Frontend", p => p
     .AllowAnyMethod()));
 
 var app = builder.Build();
+
+if (app.Environment.IsDevelopment())
+{
+    using var scope = app.Services.CreateScope();
+    scope.ServiceProvider.GetRequiredService<PropertiesDbContext>().Database.Migrate();
+}
 
 // Configure the HTTP request pipeline.
 if(app.Environment.IsDevelopment())
