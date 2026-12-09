@@ -1,11 +1,14 @@
 ﻿using AutoMapper;
 using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using PropertiesV2.API.Commands;
 using PropertiesV2.API.Requests;
 using PropertiesV2.Application.Activity.Queries;
 
 namespace PropertiesV2.API.Controllers
 {
+    [Authorize]
     [ApiController]
     [Route("api/[controller]")]
     public class PropertiesController : ControllerBase
@@ -26,12 +29,13 @@ namespace PropertiesV2.API.Controllers
             return Ok(properties);
         }
 
-        //[HttpPost]
-        //public async Task<IActionResult> CreateProperty([FromBody] CreateProperty command)
-        //{
-        //    var property = await _mediator.Send(command);
-        //    return CreatedAtAction(nameof(GetProperties), new { id = property.PropertyId }, property);
-        //}
+        [HttpPost]
+        public async Task<IActionResult> CreateProperty([FromBody] CreatePropertyRequest command)
+        {
+            var cmd = _mapper.Map<CreatePropertyCommand>(command);
+            var property = await _mediator.Send(cmd);
+            return CreatedAtAction(nameof(GetProperties), new { id = property.PropertyId }, property);
+        }
 
         [HttpGet("{id}")]
         public async Task<IActionResult> GetProperty(int id)

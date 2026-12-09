@@ -1,7 +1,9 @@
+using Auth0.AspNetCore.Authentication.Api;
 using Autofac;
 using Autofac.Extensions.DependencyInjection;
 using FluentValidation;
 using MediatR;
+using Microsoft.OpenApi;
 using PropertiesV2.API.Profiles;
 using PropertiesV2.Application.Activity.Queries;
 using PropertiesV2.Application.Behaviour;
@@ -19,11 +21,36 @@ builder.Host
 // Add services to the container.
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddSwaggerGen(options =>
+{
+    options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+    {
+        Type = SecuritySchemeType.Http,
+        Scheme = "bearer",
+        BearerFormat = "JWT",
+        In = ParameterLocation.Header,
+        Description = "JWT Authorization header using the Bearer scheme."
+    });
+
+    options.AddSecurityRequirement(document => new OpenApiSecurityRequirement
+    {
+        [new OpenApiSecuritySchemeReference("Bearer", document)] = []
+    });
+});
 builder.Services.AddAutoMapper(cfg => { }, typeof(AutoMapperProfile), typeof(GetPropertyByIdProfile), typeof(GetPropertiesListProfile));
 builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(GetPropertiesListQuery).Assembly));
 builder.Services.AddValidatorsFromAssemblyContaining<GetPropertyByIdValidator>();
 builder.Services.AddTransient(typeof(IPipelineBehavior<,>), typeof(RequestValidationBehaviour<,>));
+builder.Services.AddAuth0ApiAuthentication(options =>
+{
+    options.Domain = builder.Configuration["Auth0:Domain"] ?? throw new InvalidOperationException("Auth0:Domain is required");
+    options.Audience = builder.Configuration["Auth0:Audience"] ?? throw new InvalidOperationException("Auth0:Audience is required");
+});
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("read:properties", policy => policy.RequireAuthenticatedUser().RequireClaim("scope", "read:properties"));
+    options.AddPolicy("write:properties", policy => policy.RequireAuthenticatedUser().RequireClaim("scope", "write:properties"));
+});
 
 var app = builder.Build();
 
@@ -33,11 +60,8 @@ if(app.Environment.IsDevelopment())
     app.UseSwagger();
     app.UseSwaggerUI();
 }
-
 app.UseHttpsRedirection();
-
+app.UseAuthentication();
 app.UseAuthorization();
-
 app.MapControllers();
-
 app.Run();

@@ -6,9 +6,10 @@ namespace PropertiesV2.Infrastructure.Repositories
     {
         Task<IList<PropertyEntity>> ListPropertiesAsync();
         Task<PropertyEntity?> GetPropertyByIdAsync(int propertyId);
+        Task<PropertyEntity> CreatePropertyAsync(PropertyEntity property);
     }
 
-    public class PropertiesRepository :IPropertyRepository
+    public class PropertiesRepository : IPropertyRepository
     {
         private readonly List<PropertyEntity> _properties;
         public PropertiesRepository()
@@ -42,6 +43,13 @@ namespace PropertiesV2.Infrastructure.Repositories
         public Task<PropertyEntity?> GetPropertyByIdAsync(int propertyId)
         {
             var property = _properties.FirstOrDefault(item => item.PropertyId == propertyId);
+            return Task.FromResult(property);
+        }
+
+        public Task<PropertyEntity> CreatePropertyAsync(PropertyEntity property)
+        {
+            property.PropertyId = _properties.Max(p => p.PropertyId) + 1;
+            _properties.Add(property);
             return Task.FromResult(property);
         }
     }
