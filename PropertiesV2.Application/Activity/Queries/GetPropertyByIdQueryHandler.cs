@@ -19,7 +19,7 @@ namespace PropertiesV2.Application.Activity.Queries
         public async Task<PropertyDto?> Handle(GetPropertyByIdQuery request, CancellationToken cancellationToken)
         {
             var propertyEntity = await _propertyRepository.GetPropertyByIdAsync(request.PropertyId);
-            var propertyDto = _mapper.Map<PropertyDto>(propertyEntity);
+            var propertyDto = propertyEntity is null ? null : _mapper.Map<PropertyDto>(propertyEntity);
             return propertyDto;
         }
     }
