@@ -1,6 +1,5 @@
 ﻿using AutoMapper;
 using MediatR;
-using PropertiesV2.API.Commands;
 using PropertiesV2.Application.Dto;
 using PropertiesV2.Infrastructure.Entities;
 using PropertiesV2.Infrastructure.Repositories;
