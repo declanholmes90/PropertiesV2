@@ -3,9 +3,6 @@ using MediatR;
 using PropertiesV2.Application.Dto;
 using PropertiesV2.Infrastructure.Entities;
 using PropertiesV2.Infrastructure.Repositories;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace PropertiesV2.Application.Activity.Commands
 {
