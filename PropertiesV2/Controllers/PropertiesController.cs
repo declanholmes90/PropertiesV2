@@ -61,7 +61,7 @@ namespace PropertiesV2.API.Controllers
         {
             var cmd = _mapper.Map<UpdatePropertyCommand>(command);
             var property = await _mediator.Send(cmd);
-            return CreatedAtAction(nameof(GetProperty), new { id = property.PropertyId }, property);
+            return Ok(property);
         }
 
     }

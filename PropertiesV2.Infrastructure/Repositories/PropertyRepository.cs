@@ -36,7 +36,7 @@ namespace PropertiesV2.Infrastructure.Repositories
 
         public async Task<PropertyEntity> UpdatePropertyAsync(PropertyEntity property)
         {
-            if(_context.Properties.Any(p => p.PropertyId == property.PropertyId))
+            if(await _context.Properties.AnyAsync(p => p.PropertyId == property.PropertyId))
             {
                 _context.Properties.Update(property);
                 await _context.SaveChangesAsync();
