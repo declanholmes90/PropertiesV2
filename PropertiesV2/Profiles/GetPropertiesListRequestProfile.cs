@@ -2,7 +2,7 @@
 using PropertiesV2.API.Requests;
 using PropertiesV2.Application.Activity.Queries;
 
-namespace PropertiesV2.Application.Profiles.Profiles
+namespace PropertiesV2.API.Profiles
 {
     public class GetPropertiesListRequestProfile : Profile
     {
