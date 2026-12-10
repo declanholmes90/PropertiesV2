@@ -2,11 +2,11 @@
 using PropertiesV2.API.Requests;
 using PropertiesV2.Application.Activity.Queries;
 
-namespace PropertiesV2.API.Profiles
+namespace PropertiesV2.Application.Profiles.Profiles
 {
-    public class GetPropertiesListProfile : Profile
+    public class GetPropertiesListRequestProfile : Profile
     {
-        public GetPropertiesListProfile()
+        public GetPropertiesListRequestProfile()
         {
             CreateMap<GetPropertiesListRequest, GetPropertiesListQuery>();
         }
