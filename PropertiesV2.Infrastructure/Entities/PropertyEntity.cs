@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace PropertiesV2.Infrastructure.Entities
+﻿namespace PropertiesV2.Infrastructure.Entities
 {
     public class PropertyEntity
     {

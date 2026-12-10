@@ -56,8 +56,8 @@ namespace PropertiesV2.API.Controllers
         }
 
         [Authorize(Policy = "write:properties")]
-        [HttpPut("{id}")]
-        public async Task<IActionResult> UpdateProperty(int id, [FromBody] UpdatePropertyRequest command)
+        [HttpPut]
+        public async Task<IActionResult> UpdateProperty([FromBody] UpdatePropertyRequest command)
         {
             var cmd = _mapper.Map<UpdatePropertyCommand>(command);
             var property = await _mediator.Send(cmd);
