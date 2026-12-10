@@ -5,6 +5,7 @@ using FluentValidation;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi;
+using PropertiesV2.API.ExceptionHandling;
 using PropertiesV2.API.Profiles;
 using PropertiesV2.Application.Activity.Queries;
 using PropertiesV2.Application.Behaviour;
@@ -41,8 +42,8 @@ builder.Services.AddSwaggerGen(options =>
         [new OpenApiSecuritySchemeReference("Bearer", document)] = []
     });
 });
-builder.Services.AddAutoMapper(cfg => { }, 
-    typeof(PropertyEntityProfile), 
+builder.Services.AddAutoMapper(cfg => { },
+    typeof(PropertyEntityProfile),
     typeof(GetPropertyByIdRequestProfile));
 builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(GetPropertiesListQuery).Assembly));
 builder.Services.AddValidatorsFromAssemblyContaining<GetPropertyByIdValidator>();
@@ -65,7 +66,8 @@ builder.Services.AddCors(o => o.AddPolicy("Frontend", p => p
     .WithOrigins("http://localhost:5173")
     .AllowAnyHeader()
     .AllowAnyMethod()));
-
+builder.Services.AddExceptionHandler<ApiExceptionHandler>();
+builder.Services.AddProblemDetails();
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
@@ -75,7 +77,7 @@ if (app.Environment.IsDevelopment())
 }
 
 // Configure the HTTP request pipeline.
-if(app.Environment.IsDevelopment())
+if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI();
