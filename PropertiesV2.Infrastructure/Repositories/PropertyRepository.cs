@@ -36,9 +36,14 @@ namespace PropertiesV2.Infrastructure.Repositories
 
         public async Task<PropertyEntity> UpdatePropertyAsync(PropertyEntity property)
         {
-            _context.Properties.Update(property);
-            await _context.SaveChangesAsync();
-            return property;
+            if(_context.Properties.Any(p => p.PropertyId == property.PropertyId))
+            {
+                _context.Properties.Update(property);
+                await _context.SaveChangesAsync();
+                return property;
+            }
+
+            throw new KeyNotFoundException($"Property with ID {property.PropertyId} not found.");
         }
     }
 }
