@@ -1,5 +1,5 @@
 ﻿using Microsoft.AspNetCore.Diagnostics;
-using System.ComponentModel.DataAnnotations;
+using FluentValidation;
 
 namespace PropertiesV2.API.ExceptionHandling
 {
@@ -11,8 +11,13 @@ namespace PropertiesV2.API.ExceptionHandling
             {
                 ValidationException => (400, "Bad Request"),
                 KeyNotFoundException => (404, "Not Found"),
-                _ => (500, "Internal Server Error")
+                _ => (0, string.Empty)
             };
+
+            if (result.Status == 0)
+            {
+                return false;
+            }
 
             httpContext.Response.StatusCode = result.Status;
             await httpContext.Response.WriteAsJsonAsync(new { error = result.Title, message = exception.Message }, cancellationToken: cancellationToken);

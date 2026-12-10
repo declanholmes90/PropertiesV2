@@ -68,6 +68,7 @@ builder.Services.AddCors(o => o.AddPolicy("Frontend", p => p
     .AllowAnyMethod()));
 builder.Services.AddExceptionHandler<ApiExceptionHandler>();
 builder.Services.AddProblemDetails();
+
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
@@ -82,6 +83,7 @@ if (app.Environment.IsDevelopment())
     app.UseSwagger();
     app.UseSwaggerUI();
 }
+app.UseExceptionHandler();
 app.UseCors("Frontend");
 app.UseHttpsRedirection();
 app.UseAuthentication();
