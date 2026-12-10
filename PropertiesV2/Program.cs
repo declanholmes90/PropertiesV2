@@ -41,11 +41,13 @@ builder.Services.AddSwaggerGen(options =>
         [new OpenApiSecuritySchemeReference("Bearer", document)] = []
     });
 });
-builder.Services.AddAutoMapper(cfg => { }, typeof(PropertyEntityProfile), typeof(GetPropertyByIdProfile), typeof(GetPropertiesListProfile));
+builder.Services.AddAutoMapper(cfg => { }, 
+    typeof(PropertyEntityProfile), 
+    typeof(GetPropertyByIdRequestProfile));
 builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(GetPropertiesListQuery).Assembly));
 builder.Services.AddValidatorsFromAssemblyContaining<GetPropertyByIdValidator>();
 builder.Services.AddTransient(typeof(IPipelineBehavior<,>), typeof(RequestValidationBehaviour<,>));
-builder.Services.AddDbContext<PropertiesV2.Infrastructure.Data.PropertiesDbContext>(options =>
+builder.Services.AddDbContext<PropertiesDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("Default")
         ?? throw new InvalidOperationException("ConnectionStrings:Default is required"),
     b => b.MigrationsAssembly("PropertiesV2.Infrastructure")));
