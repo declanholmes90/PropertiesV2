@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using PropertiesV2.API.Commands;
 using PropertiesV2.API.Requests;
+using PropertiesV2.Application.Activity.Commands;
 using PropertiesV2.Application.Activity.Queries;
 
 namespace PropertiesV2.API.Controllers
@@ -55,7 +56,15 @@ namespace PropertiesV2.API.Controllers
             return CreatedAtAction(nameof(GetProperty), new { id = property.PropertyId }, property);
         }
 
-        
+        [Authorize(Policy = "write:properties")]
+        [HttpPut("{id}")]
+        public async Task<IActionResult> UpdateProperty(int id, [FromBody] UpdatePropertyRequest command)
+        {
+            var cmd = _mapper.Map<UpdatePropertyCommand>(command);
+            var property = await _mediator.Send(cmd);
+            return CreatedAtAction(nameof(GetProperty), new { id = property.PropertyId }, property);
+        }
+
     }
 }
 

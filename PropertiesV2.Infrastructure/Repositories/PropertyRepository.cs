@@ -9,6 +9,7 @@ namespace PropertiesV2.Infrastructure.Repositories
         Task<IList<PropertyEntity>> ListPropertiesAsync();
         Task<PropertyEntity?> GetPropertyByIdAsync(int propertyId);
         Task<PropertyEntity> CreatePropertyAsync(PropertyEntity property);
+        Task<PropertyEntity> UpdatePropertyAsync(PropertyEntity property);
     }
 
     public class PropertiesRepository : IPropertyRepository
@@ -29,6 +30,13 @@ namespace PropertiesV2.Infrastructure.Repositories
         public async Task<PropertyEntity> CreatePropertyAsync(PropertyEntity property)
         {
             _context.Properties.Add(property);
+            await _context.SaveChangesAsync();
+            return property;
+        }
+
+        public async Task<PropertyEntity> UpdatePropertyAsync(PropertyEntity property)
+        {
+            _context.Properties.Update(property);
             await _context.SaveChangesAsync();
             return property;
         }
