@@ -2,7 +2,6 @@
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using PropertiesV2.API.Commands;
 using PropertiesV2.API.Requests;
 using PropertiesV2.Application.Activity.Commands;
 using PropertiesV2.Application.Activity.Queries;
