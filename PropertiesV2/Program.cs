@@ -61,6 +61,7 @@ builder.Services.AddAuthorization(options =>
 {
     options.AddPolicy("read:properties", p => p.RequireAuthenticatedUser().RequireAssertion(c => HasScope(c.User, "read:properties")));
     options.AddPolicy("write:properties", p => p.RequireAuthenticatedUser().RequireAssertion(c => HasScope(c.User, "write:properties")));
+    options.AddPolicy("delete:properties", p => p.RequireAuthenticatedUser().RequireAssertion(c => HasScope(c.User, "delete:properties")));
 });
 builder.Services.AddCors(o => o.AddPolicy("Frontend", p => p
     .WithOrigins("http://localhost:5173")
