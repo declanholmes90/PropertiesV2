@@ -9,7 +9,6 @@ namespace PropertiesV2.Application.Profiles
         public PropertyEntityProfile() 
         {
             CreateMap<PropertyEntity, PropertyDto>();
-            CreateMap<PropertyDto, PropertyEntity>();
         }
     }
 }

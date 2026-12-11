@@ -2,6 +2,6 @@
 {
     public class DeletePropertyRequest
     {
-        public required int PropertyId { get; set; }
+        public int PropertyId { get; set; }
     }
 }
