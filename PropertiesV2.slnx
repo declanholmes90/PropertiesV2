@@ -1,5 +1,6 @@
 <Solution>
   <Project Path="PropertiesV2.Application/PropertiesV2.Application.csproj" />
   <Project Path="PropertiesV2.Infrastructure/PropertiesV2.Infrastructure.csproj" />
+  <Project Path="PropertiesV2.UnitTests/PropertiesV2.UnitTests.csproj" Id="ca180a4c-6606-405d-a4ba-7d64f00bcde5" />
   <Project Path="PropertiesV2/PropertiesV2.API.csproj" />
 </Solution>
