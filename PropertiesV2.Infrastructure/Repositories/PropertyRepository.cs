@@ -10,6 +10,7 @@ namespace PropertiesV2.Infrastructure.Repositories
         Task<PropertyEntity?> GetPropertyByIdAsync(int propertyId);
         Task<PropertyEntity> CreatePropertyAsync(PropertyEntity property);
         Task<PropertyEntity> UpdatePropertyAsync(PropertyEntity property);
+        Task DeletePropertyAsync(int propertyId);
     }
 
     public class PropertiesRepository : IPropertyRepository
@@ -44,6 +45,20 @@ namespace PropertiesV2.Infrastructure.Repositories
             }
 
             throw new KeyNotFoundException($"Property with ID {property.PropertyId} not found.");
+        }
+
+        public async Task DeletePropertyAsync(int propertyId)
+        {
+            var property = await _context.Properties.FindAsync(propertyId);
+            if (property != null)
+            {
+                _context.Properties.Remove(property);
+                await _context.SaveChangesAsync();
+            }
+            else
+            {
+                throw new KeyNotFoundException($"Property with ID {propertyId} not found.");
+            }
         }
     }
 }

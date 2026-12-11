@@ -5,7 +5,7 @@ namespace PropertiesV2.Application.Activity.Commands
 {
     public class UpdatePropertyCommand : IRequest<PropertyDto>
     {
-        public int PropertyId { get; set; }
+        public required int PropertyId { get; set; }
         public string? PropertyName { get; set; }
         public required string Address { get; set; }
         public decimal Price { get; set; }

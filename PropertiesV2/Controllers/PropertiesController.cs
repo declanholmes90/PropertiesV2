@@ -64,6 +64,14 @@ namespace PropertiesV2.API.Controllers
             return Ok(property);
         }
 
+        [Authorize(Policy = "delete:properties")]
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> DeleteProperty(int id)
+        {
+            var cmd = _mapper.Map<DeletePropertyCommand>(new DeletePropertyRequest { PropertyId = id });
+            await _mediator.Send(cmd);
+            return NoContent();
+        }
     }
 }
 
